@@ -6,10 +6,8 @@ plugins {
 // Gradle 9+ supported
 
 group = 'com.ibm.cloud'
-version = file('VERSION').text.trim()
-// If the version says "snapshot" anywhere assume it is not a release
-ext.isReleaseVersion = !version.toUpperCase(Locale.ENGLISH).endsWith("-SNAPSHOT")
-ext.kafkaConnectorPropertyFileName = 'com.ibm.cloud.cloudant.kafka.client.properties'
+// CI passes the version (the tag name for tag builds) via -PbuildVersion, otherwise this is a dev build
+version = project.findProperty('buildVersion') ?: 'UNKNOWN'
 
 repositories {
     if (System.env.ARTIFACTORY_URL != null) {
