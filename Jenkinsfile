@@ -15,7 +15,7 @@
  */
 
 def prefixlessTag(tag) {
-    return tag.replaceFirst('v','')
+    return tag.replaceFirst('^v','')
 }
 
 pipeline {
@@ -28,6 +28,8 @@ pipeline {
     environment {
         ARTIFACTORY_CREDS = credentials('artifactory')
         ARTIFACTORY_URL = "${Artifactory.server('taas-artifactory').getUrl()}"
+        // Version for tag builds, empty otherwise (build.gradle falls back to a default for empty values)
+        BUILD_VERSION = "${env.TAG_NAME ? prefixlessTag(env.TAG_NAME) : ''}"
     }
 
     stages {
@@ -39,11 +41,11 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'gradle clean assemble'
+                sh 'gradle -PbuildVersion=$BUILD_VERSION clean assemble'
                 withCredentials([certificate(credentialsId: 'cldtsdks-signing-cert', keystoreVariable: 'CODE_SIGNING_PFX_FILE', passwordVariable: 'CODE_SIGNING_P12_PASSWORD')
                 ]) {
                     sh 'setup-garasign-client'
-                    sh 'gradle signDistZip'
+                    sh 'gradle -PbuildVersion=$BUILD_VERSION signDistZip'
                 }
             }
         }
@@ -86,12 +88,11 @@ pipeline {
 
         // Publish tags
         stage('Publish release') {
-            // Publish releases for semver tags that equal the verison in the file
+            // Publish releases for semver tags
             when {
                 allOf {
                     buildingTag()
                     tag pattern: /${env.SVRE_PRE_RELEASE_TAG}/, comparator: 'REGEXP'
-                    tag pattern: 'v' + readFile('VERSION').trim(), comparator : 'EQUALS'
                 }
             }
             steps {
