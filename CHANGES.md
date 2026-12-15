@@ -1,3 +1,9 @@
+# Release Notes
+
+For releases from version 0.300.4 onwards, please see the [GitHub Releases page](https://github.com/IBM/cloudant-kafka-connector/releases).
+
+---
+
 # 0.300.3 (2026-09-22)
 - [UPGRADED] Upgraded com.ibm.cloud:cloudant from 0.10.19 to 0.10.22.
 
